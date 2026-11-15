@@ -25,3 +25,7 @@ date_time,type,severity,detections
 2026-10-15 15:18:29,ddos,HIGH,1
 2026-10-15 15:18:29,portscan,MEDIUM,547
 2026-10-15 15:18:29,bot,HIGH,4
+2026-10-25 13:42:07,dos_hulk,HIGH,10
+2026-10-25 13:42:07,ddos,HIGH,1
+2026-10-25 13:42:07,bot,HIGH,1857
+2026-10-25 13:42:07,web_brute_force,HIGH,2

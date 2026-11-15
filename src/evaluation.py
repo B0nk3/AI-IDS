@@ -60,17 +60,22 @@ def evaluare():
         "Bot":9, "Web Attack � Brute Force":10,"Web Attack � XSS":11
     })
 
+    if y.isna().any():
+        print("Labels not mapped")
+        print(df.loc[y.isna(), "Label"].value_counts())
+        raise ValueError("Some labels were not mapped correctly")
+    
     x_train, x_test, y_train, y_test = train_test_split(
         x,
         y,
-        random_state=16,
+        random_state=42,
         stratify=y,
         test_size=0.2
     )
 
-    begining = time.time()
+    begining = time.perf_counter()
     predictions = model.predict(x_test)
-    ending = time.time()
+    ending = time.perf_counter()
     latency = ending - begining
 
 
@@ -104,20 +109,34 @@ def evaluare():
     cm = confusion_matrix(y_test, predictions)
     tn = cm[0,0]
     fp = cm[0,1:].sum()
-    fpr = fp / (fp + tn)
+    fpr = fp / (fp + tn) if (tn + fp) > 0 else 0
+
+
 
     results = {
-            "accuracy": round(accuracy * 100, 2),
-            "precision": round(precision * 100, 2),
-            "f1": round(f1 * 100, 2),
-            "recall": round(recall * 100, 2),
-            "fpr": round(fpr * 100, 2),
-            "total_latency": round(total_latency, 2),
-            "average_latency": round(average_latency,2)
+            "accuracy": round(accuracy * 100, 4),
+            "precision": round(precision * 100, 4),
+            "f1": round(f1 * 100, 4),
+            "recall": round(recall * 100, 4),
+            "fpr": round(fpr * 100, 4),
+            "total_latency": round(total_latency, 4),
+            "average_latency": round(average_latency,4)
         }
     folder_eval = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
     file_eval = os.path.join(folder_eval, "evaluation.json")
 
+    print(classification_report(
+        y_test,
+        predictions,
+        labels = list(range(12)),
+        zero_division=0
+    ))
+
+    print(confusion_matrix(
+        y_test,
+        predictions,
+        labels=list(range(12))
+    ))
     with open(file_eval, "w", encoding="UTF-8") as f:
         json.dump(
             results,

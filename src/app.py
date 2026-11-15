@@ -1,9 +1,11 @@
 
-from flask import Flask, request, render_template
+from flask import Flask, request, render_template, jsonify
 from detection import detect as run_detection
 import os
 import csv
 import json
+from threat_intelligence import check_ip, load_threat_intelligence_history
+
 
 app = Flask(__name__)
 
@@ -60,6 +62,22 @@ def detect():
         results=read_evaluation()
     )
 
+
+@app.route("/check-ip", methods=["GET"])
+def check_ip_route():
+    ip = request.args.get("ip", "").strip()
+
+    if not ip:
+        return {
+            "error": "Missing IP address"
+        }, 400
+    return check_ip(ip)
+
+
+
+@app.route("/checked-ips", methods=["GET"])
+def checked_ips_route():
+    return jsonify(load_threat_intelligence_history())
 
 if __name__ == "__main__":
     app.run()

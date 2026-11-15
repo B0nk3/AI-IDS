@@ -165,6 +165,155 @@
 
         </form>
 
+    <section class="threat_intelligence">
+        <h2>Threat Ingelligence</h2>
+        <p>Check an IP address against the local threat intelligence feed.</p>
+
+        <form id="ip-form">
+            <label for="ip-address">IP Address</label>
+            <input
+            type="text"
+            id="ip-address"
+            name="ip"
+            placeholder="e.g. 192.0.2.10"
+            required>
+            <button type="submit">Check IP</button>
+        </form>
+        <div id="ip-result" reole="status"></div>
+    </section>
+
+
+    
+<script>
+    document.getElementById("ip-form").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const ip = document.getElementById("ip-address").value.trim();
+        const result = document.getElementById("ip-result");
+
+        if (!ip) {
+            result.textContent = "Please enter an IP address.";
+            return;
+        }
+
+        result.textContent = "Checking IP...";
+
+        try {
+            const response = await fetch(
+                "/check-ip?ip=" + encodeURIComponent(ip)
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                result.textContent = data.error || "IP check failed.";
+                return;
+            }
+
+            if (data.status === "MATCH") {
+                result.textContent =
+                    "THREAT DETECTED | IP: " + data.ip;
+
+                if (data.details) {
+                    result.textContent +=
+                        " | Malware: " +
+                        (data.details.malware_printable || "Unknown") +
+                        " | Threat: " +
+                        (data.details.threat_type_desc || "Unknown") +
+                        " | Confidence: " +
+                        (data.details.confidence_level ?? "Unknown");
+                }
+
+            } else if (data.status === "NO_MATCH") {
+                result.textContent =
+                    "No threat found for IP: " + data.ip;
+
+            } else {
+                result.textContent =
+                    "Status: " + data.status +
+                    " | " + (data.error || "");
+            }
+
+            loadIpHistory();
+
+        } catch (error) {
+            console.error("IP check error:", error);
+            result.textContent = "Could not connect to the server.";
+        }
+    });
+</script>
+
+
+<section>
+    <h2>IP Check History</h2>
+    <p>Latest 50 checked IP addresses.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>IP Address</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="checked-ips-body">
+            <tr>
+                <td colspan="3">Loading history...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button type="button" id="refresh-history">
+        Refresh History
+    </button>
+</section>
+
+
+<script>
+
+async function loadIpHistory() {
+    const tbody = document.getElementById("checked-ips-body");
+
+    try {
+        const response = await fetch("/checked-ips");
+        const records = await response.json();
+
+        tbody.innerHTML = "";
+
+        if (records.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="3">No history available.</td></tr>';
+            return;
+        }
+
+        records.forEach(function(record) {
+            const row = document.createElement("tr");
+
+            const date = document.createElement("td");
+            date.textContent = record.Date;
+
+            const ip = document.createElement("td");
+            ip.textContent = record.IP;
+
+            const status = document.createElement("td");
+            status.textContent = record["Malicious Status"];
+
+            row.appendChild(date);
+            row.appendChild(ip);
+            row.appendChild(status);
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("History loading error:", error);
+    }
+}
+
+loadIpHistory();
+
+</script>
+
 
         {% if file_name %}
 
