@@ -29,3 +29,11 @@ date_time,type,severity,detections
 2026-10-25 13:42:07,ddos,HIGH,1
 2026-10-25 13:42:07,bot,HIGH,1857
 2026-10-25 13:42:07,web_brute_force,HIGH,2
+2026-11-22 13:56:52,dos_hulk,HIGH,10
+2026-11-22 13:56:52,ddos,HIGH,1
+2026-11-22 13:56:52,bot,HIGH,1857
+2026-11-22 13:56:52,web_brute_force,HIGH,2
+2026-12-01 16:42:33,dos_hulk,HIGH,10
+2026-12-01 16:42:33,ddos,HIGH,1
+2026-12-01 16:42:33,bot,HIGH,1857
+2026-12-01 16:42:33,web_brute_force,HIGH,2

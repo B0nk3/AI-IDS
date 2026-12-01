@@ -4,20 +4,31 @@ import numpy as np
 from datetime import datetime
 import os
 import csv
+from pcap_processor import extract_flows_from_pcap
+import tempfile
 
 model = joblib.load("models/random_forest.pkl")
 
 def detect(path):
 
-    x = pd.read_csv(path)
-    x.columns = x.columns.str.strip()
+    filename = getattr(path, "filename", str(path)).lower()
+    if filename.endswith((".pcap", ".pcapng")):
+        suffix = ".pcapng" if filename.endswith(".pcapng") else ".pcap"
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = os.path.join(tmp_dir, f"capture{suffix}")
+            path.save(tmp_path)
+            x = extract_flows_from_pcap(tmp_path, model.feature_names_in_)
+    else: 
+        x = pd.read_csv(path)
+        x.columns = x.columns.str.strip()
 
-    x.replace([np.inf, -np.inf], np.nan, inplace=True)
-    x.dropna(inplace=True)
-    if "Label" in x.columns:
-        x.drop("Label", axis=1, inplace=True)
+        x.replace([np.inf, -np.inf], np.nan, inplace=True)
+        x.dropna(inplace=True)
+        if "Label" in x.columns:
+            x.drop("Label", axis=1, inplace=True)
 
-    x = x[model.feature_names_in_]
+        x = x[model.feature_names_in_]
+
     predictions = model.predict(x).tolist()
 
 
