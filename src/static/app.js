@@ -293,4 +293,105 @@ document.addEventListener("DOMContentLoaded", () => {
             },
         });
     }
+    // ---------------------------------------------------------
+    // 6. LIVE CAPTURE (Start / Stop / Status Polling)
+    // ---------------------------------------------------------
+    const btnLiveStart = document.getElementById("btn-live-start");
+    const btnLiveStop = document.getElementById("btn-live-stop");
+    const liveStatusBadge = document.getElementById("live-status-badge");
+    const liveLastUpdate = document.getElementById("live-last-update");
+    const livePackets = document.getElementById("live-packets");
+    const liveTotal = document.getElementById("live-total");
+    const liveBenign = document.getElementById("live-benign");
+    const liveMalicious = document.getElementById("live-malicious");
+
+    let liveInterval = null;
+
+    function setLiveBadge(status) {
+        if (!liveStatusBadge) return;
+        liveStatusBadge.textContent = status;
+        liveStatusBadge.classList.remove("badge-safe", "badge-medium", "badge-high");
+
+        if (status === "RUNNING") {
+            liveStatusBadge.classList.add("badge-safe");
+        } else {
+            liveStatusBadge.classList.add("badge-medium");
+        }
+    }
+
+    async function fetchLiveStatus() {
+        try {
+            const response = await fetch("/live/status");
+            if (!response.ok) return;
+            const data = await response.json();
+
+            setLiveBadge(data.status || "STOPPED");
+
+            if (liveLastUpdate) {
+                liveLastUpdate.textContent = "Last update: " + (data.last_update || "-");
+            }
+            if (livePackets) livePackets.textContent = data.packets_captured ?? 0;
+            if (liveTotal) liveTotal.textContent = data.total_traffic ?? 0;
+            if (liveBenign) liveBenign.textContent = data.benign_traffic ?? 0;
+            if (liveMalicious) liveMalicious.textContent = data.malicious_traffic ?? 0;
+
+            if (data.status === "RUNNING") {
+                if (btnLiveStart) btnLiveStart.disabled = true;
+                if (btnLiveStop) btnLiveStop.disabled = false;
+            } else {
+                if (btnLiveStart) btnLiveStart.disabled = false;
+                if (btnLiveStop) btnLiveStop.disabled = true;
+                if (liveInterval) {
+                    clearInterval(liveInterval);
+                    liveInterval = null;
+                }
+            }
+        } catch (error) {
+            console.error("Live status error:", error);
+        }
+    }
+
+    if (btnLiveStart) {
+        btnLiveStart.addEventListener("click", async () => {
+            try {
+                const response = await fetch("/live/start", { method: "POST" });
+                if (!response.ok) return;
+
+                setLiveBadge("RUNNING");
+                btnLiveStart.disabled = true;
+                if (btnLiveStop) btnLiveStop.disabled = false;
+
+                fetchLiveStatus();
+                if (!liveInterval) {
+                    liveInterval = setInterval(fetchLiveStatus, 5000);
+                }
+            } catch (error) {
+                console.error("Failed to start live capture:", error);
+            }
+        });
+    }
+
+    if (btnLiveStop) {
+        btnLiveStop.addEventListener("click", async () => {
+            try {
+                const response = await fetch("/live/stop", { method: "POST" });
+                if (!response.ok) return;
+
+                setLiveBadge("STOPPED");
+                if (btnLiveStart) btnLiveStart.disabled = false;
+                btnLiveStop.disabled = true;
+
+                if (liveInterval) {
+                    clearInterval(liveInterval);
+                    liveInterval = null;
+                }
+            } catch (error) {
+                console.error("Failed to stop live capture:", error);
+            }
+        });
+    }
+
+    // Sincronizeaza statusul la incarcarea paginii (in caz ca captura deja ruleaza)
+    fetchLiveStatus();
+
 });

@@ -76,7 +76,45 @@
             </div>
             {% endif %}
         </section>
+        
+        <!-- LIVE CAPTURE -->
+        <section id="section-live" class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Live Network Capture</h2>
+                    <p>Capture and classify packets directly from your network interface in real-time windows.</p>
+                </div>
+                <span class="badge badge-medium" id="live-status-badge">STOPPED</span>
+            </div>
 
+            <div class="inline-form" style="margin-bottom: 20px;">
+                <button type="button" id="btn-live-start" class="btn-accent">Start Live Capture</button>
+                <button type="button" id="btn-live-stop" class="btn-danger" disabled>Stop Capture</button>
+                <span id="live-last-update" style="color: var(--text-muted); font-size: 13px; margin-left: auto;">
+                    Last update: -
+                </span>
+            </div>
+
+            <div class="cards" style="margin-bottom: 0;">
+                <div class="card">
+                    <h3>Packets Captured</h3>
+                    <div class="number" id="live-packets">0</div>
+                </div>
+                <div class="card">
+                    <h3>Total Flows</h3>
+                    <div class="number" id="live-total">0</div>
+                </div>
+                <div class="card card-benign">
+                    <h3>Benign Flows</h3>
+                    <div class="number" id="live-benign">0</div>
+                </div>
+                <div class="card card-malicious">
+                    <h3>Malicious Flows</h3>
+                    <div class="number" id="live-malicious">0</div>
+                </div>
+            </div>
+        </section>
+        
         <!-- THREAT INTELLIGENCE -->
         <section id="section-threat-intel" class="panel">
             <div class="panel-header">

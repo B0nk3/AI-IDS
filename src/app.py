@@ -5,7 +5,8 @@ import os
 import csv
 import json
 from threat_intelligence import check_ip, load_threat_intelligence_history
-
+from live_capture import LiveSniffer
+from detection import model
 
 app = Flask(__name__)
 
@@ -78,6 +79,23 @@ def check_ip_route():
 @app.route("/checked-ips", methods=["GET"])
 def checked_ips_route():
     return jsonify(load_threat_intelligence_history())
+
+
+live_sniffer = LiveSniffer(model=model, window_seconds=10)
+
+@app.route("/live/start", methods=["POST"])
+def start_live():
+    live_sniffer.start()
+    return jsonify({"status": "RUNNING"})
+
+@app.route("/live/stop", methods=["POST"])
+def stop_live():
+    live_sniffer.stop()
+    return jsonify({"status":"STOPPED"})
+
+@app.route("/live/status", methods=["GET"])
+def live_status():
+    return jsonify(live_sniffer.latest_results)
 
 if __name__ == "__main__":
     app.run()
