@@ -37,3 +37,13 @@ date_time,type,severity,detections
 2026-12-01 16:42:33,ddos,HIGH,1
 2026-12-01 16:42:33,bot,HIGH,1857
 2026-12-01 16:42:33,web_brute_force,HIGH,2
+2026-12-31 19:04:34,dos_hulk,HIGH,10
+2026-12-31 19:04:34,portscan,MEDIUM,158437
+2026-12-31 19:04:34,dos_goldeneye,HIGH,1
+2026-12-31 19:04:34,bot,HIGH,32
+2026-12-31 19:12:42,dos_hulk,HIGH,6
+2026-12-31 19:12:42,dos_goldeneye,HIGH,2
+2026-12-31 19:12:42,dos_slowloris,MEDIUM,1
+2026-12-31 19:12:42,dos_slowhttptest,MEDIUM,1
+2026-12-31 19:12:42,web_brute_force,HIGH,1537
+2026-12-31 19:12:42,web_xss,HIGH,616

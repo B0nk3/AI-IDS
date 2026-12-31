@@ -2,795 +2,309 @@
 <html lang="ro">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>AI-IDS</title>
-
+    <title>AI-IDS | Security Operations Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <style>
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f2f4f7;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        h1 {
-            margin-bottom: 5px;
-        }
-
-        .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-        }
-
-        .upload {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-        }
-
-        input[type="file"] {
-            margin-right: 10px;
-        }
-
-        button {
-            padding: 10px 20px;
-            cursor: pointer;
-            border: none;
-            border-radius: 5px;
-        }
-
-        .cards {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            flex: 1;
-        }
-
-        .card h3 {
-            margin-top: 0;
-        }
-
-        .number {
-            font-size: 30px;
-            font-weight: bold;
-        }
-
-        .status {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-        }
-
-        .charts {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-
-        .chart-container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            flex: 1;
-        }
-
-        .chart-container canvas {
-            max-height: 350px;
-        }
-
-        .attacks {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-        }
-
-        .attack {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .attack:last-child {
-            border-bottom: none;
-        }
-
-        @media (max-width: 800px) {
-
-            .cards {
-                flex-direction: column;
-            }
-
-            .charts {
-                flex-direction: column;
-            }
-
-        }
-
-    </style>
-
 </head>
 
-
 <body>
+<div class="app-layout">
 
-<div class="container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon">AI</div>
+            <div class="brand-text">
+                <h2>AI-IDS</h2>
+                <span>Defense Console</span>
+            </div>
+        </div>
 
+        <ul class="nav-menu">
+            <li><a href="#section-overview" id="nav-overview" class="nav-link active">Overview &amp; Upload</a></li>
+            <li><a href="#section-threat-intel" id="nav-threat-intel" class="nav-link">Threat Intelligence</a></li>
+            <li><a href="#section-analytics" id="nav-analytics" class="nav-link">Traffic Analytics</a></li>
+            <li><a href="#section-alerts" id="nav-alerts" class="nav-link">Security Alerts</a></li>
+            <li><a href="#section-metrics" id="nav-metrics" class="nav-link">Model Metrics</a></li>
+        </ul>
 
-    <h1>AI-IDS</h1>
+        <div class="sidebar-footer">
+            <span class="status-dot" id="system-status-dot"></span>
+            <span id="system-status-text">Engine Online &amp; Ready</span>
+        </div>
+    </aside>
 
-    <div class="subtitle">
-        AI-Powered Intrusion Detection System
-    </div>
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
 
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-title">
+                <h1>AI-Powered Intrusion Detection System</h1>
+                <div class="subtitle">Real-time Flow Analysis &amp; Threat Intelligence Hub</div>
+            </div>
 
-    <div class="upload">
+            <div class="topbar-actions">
+                <button type="button" id="btn-toggle-sidebar" class="btn-outline">Menu</button>
+                <span class="live-badge">
+                    <span class="status-dot"></span> LIVE MONITORING
+                </span>
+                <button type="button" id="btn-export-report" class="btn-outline">Export Report</button>
+            </div>
+        </header>
 
-        <form
-            action="/detect"
-            method="post"
-            enctype="multipart/form-data"
-        >
+        <!-- UPLOAD & DETECTION -->
+        <section id="section-overview" class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Packet &amp; Flow Capture Analysis</h2>
+                    <p>Upload a <strong>.csv</strong>, <strong>.pcap</strong>, or <strong>.pcapng</strong> file for Random Forest classification.</p>
+                </div>
+            </div>
 
-            <input
-                type="file"
-                name="file"
-                accept=".csv,.pcap,.pcapng"
-                required
-            >
+            <form action="/detect" method="post" enctype="multipart/form-data" id="detect-form" class="upload-form">
+                <input type="file" id="capture-file-input" name="file" accept=".csv,.pcap,.pcapng" required>
+                <button type="submit" id="btn-detect" class="btn">Run Detection</button>
+                <button type="reset" id="btn-reset-upload" class="btn-outline">Clear</button>
+            </form>
 
-            <button type="submit">
-                Detect
-            </button>
+            {% if file_name %}
+            <div class="file-tag" id="analyzed-file-badge">
+                Analyzed file: <strong>{{ file_name }}</strong>
+            </div>
+            {% endif %}
+        </section>
 
-        </form>
+        <!-- THREAT INTELLIGENCE -->
+        <section id="section-threat-intel" class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Threat Intelligence Lookup</h2>
+                    <p>Check an IP address, domain, URL, or hash against local &amp; ThreatFox feeds.</p>
+                </div>
+            </div>
 
-    <section class="threat_intelligence">
-        <h2>Threat Ingelligence</h2>
-        <p>Check an IP address against the local threat intelligence feed.</p>
+            <form id="ip-form" class="inline-form">
+                <label for="ip-address" style="display:none;">IOC / IP Address</label>
+                <input type="text" id="ip-address" name="ip" placeholder="e.g. 192.0.2.10" required>
+                <button type="submit" id="btn-check-ip" class="btn">Check IOC</button>
+                <button type="button" id="btn-clear-ip" class="btn-outline">Clear</button>
+            </form>
 
-        <form id="ip-form">
-            <label for="ip-address">IP Address</label>
-            <input
-            type="text"
-            id="ip-address"
-            name="ip"
-            placeholder="e.g. 192.0.2.10"
-            required>
-            <button type="submit">Check IP</button>
-        </form>
-        <div id="ip-result" reole="status"></div>
-    </section>
+            <div id="ip-result" role="status">Waiting for query...</div>
 
+            <div style="margin-top: 26px;">
+                <div class="panel-header">
+                    <div>
+                        <h2>IP Check History</h2>
+                        <p>Latest 50 checked indicators.</p>
+                    </div>
+                    <button type="button" id="refresh-history" class="btn-outline">Refresh History</button>
+                </div>
 
-    
-<script>
-    document.getElementById("ip-form").addEventListener("submit", async function(event) {
-        event.preventDefault();
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>IP Address</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="checked-ips-body">
+                            <tr>
+                                <td colspan="3">Loading history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-        const ip = document.getElementById("ip-address").value.trim();
-        const result = document.getElementById("ip-result");
+        <!-- DETECTION RESULTS -->
+        {% if detection_result %}
+        <div id="section-analytics">
 
-        if (!ip) {
-            result.textContent = "Please enter an IP address.";
-            return;
-        }
+            <!-- STATUS BANNER -->
+            {% if detection_result.malicious_traffic > 0 %}
+            <div class="status-banner status-threat" id="detection-status-banner">
+                <span class="status-dot danger"></span>
+                Malicious traffic detected ({{ detection_result.malicious_traffic }} flagged flows)
+            </div>
+            {% else %}
+            <div class="status-banner status-safe" id="detection-status-banner">
+                <span class="status-dot"></span>
+                No malicious traffic detected — Network appears clean
+            </div>
+            {% endif %}
 
-        result.textContent = "Checking IP...";
+            <!-- KPI CARDS -->
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Traffic</h3>
+                    <div class="number">{{ detection_result.total_traffic }}</div>
+                </div>
+                <div class="card card-benign">
+                    <h3>Benign Traffic</h3>
+                    <div class="number">{{ detection_result.benign_traffic }}</div>
+                </div>
+                <div class="card card-malicious">
+                    <h3>Malicious Traffic</h3>
+                    <div class="number">{{ detection_result.malicious_traffic }}</div>
+                </div>
+            </div>
 
-        try {
-            const response = await fetch(
-                "/check-ip?ip=" + encodeURIComponent(ip)
-            );
+            <!-- CHARTS -->
+            <div class="charts">
+                <div class="chart-container">
+                    <h2>Benign vs Malicious Traffic</h2>
+                    <canvas id="traficChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h2>Attack Distribution</h2>
+                    <canvas id="atacuriChart"></canvas>
+                </div>
+            </div>
 
-            const data = await response.json();
+            <!-- SECURITY ALERTS -->
+            <section id="section-alerts" class="panel">
+                <div class="panel-header">
+                    <h2>Security Alerts</h2>
+                    <button type="button" id="btn-clear-alerts" class="btn-danger">Clear View</button>
+                </div>
 
-            if (!response.ok) {
-                result.textContent = data.error || "IP check failed.";
-                return;
-            }
+                <div class="attacks-list">
+                    {% for alert in detection_result.alerts %}
+                    <div class="attack-row">
+                        <span><strong>{{ alert.type }}</strong></span>
+                        <span class="badge {% if alert.severity == 'HIGH' %}badge-high{% else %}badge-medium{% endif %}">
+                            {{ alert.severity }}
+                        </span>
+                        <span class="attack-count">{{ alert.number }} detections</span>
+                    </div>
+                    {% else %}
+                    <div class="attack-row">
+                        <span>No active security alerts.</span>
+                        <span class="badge badge-safe">CLEAN</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
 
-            if (data.status === "MATCH") {
-                result.textContent =
-                    "THREAT DETECTED | IP: " + data.ip;
+            <!-- BREAKDOWN -->
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Types of Traffic Detected</h2>
+                </div>
+                <div class="attacks-list">
+                    <div class="attack-row"><span>Benign Traffic</span><span class="badge badge-safe">{{ detection_result.attacks.benign }}</span></div>
+                    <div class="attack-row"><span>DoS Hulk</span><span class="attack-count">{{ detection_result.attacks.dos_hulk }}</span></div>
+                    <div class="attack-row"><span>DDoS</span><span class="attack-count">{{ detection_result.attacks.ddos }}</span></div>
+                    <div class="attack-row"><span>PortScan</span><span class="attack-count">{{ detection_result.attacks.portscan }}</span></div>
+                    <div class="attack-row"><span>DoS GoldenEye</span><span class="attack-count">{{ detection_result.attacks.dos_goldeneye }}</span></div>
+                    <div class="attack-row"><span>FTP Patator</span><span class="attack-count">{{ detection_result.attacks.ftp_patator }}</span></div>
+                    <div class="attack-row"><span>DoS Slowloris</span><span class="attack-count">{{ detection_result.attacks.dos_slowloris }}</span></div>
+                    <div class="attack-row"><span>DoS Slowhttptest</span><span class="attack-count">{{ detection_result.attacks.dos_slowhttptest }}</span></div>
+                    <div class="attack-row"><span>SSH Patator</span><span class="attack-count">{{ detection_result.attacks.ssh_patator }}</span></div>
+                    <div class="attack-row"><span>Bot</span><span class="attack-count">{{ detection_result.attacks.bot }}</span></div>
+                    <div class="attack-row"><span>Web Attack Brute Force</span><span class="attack-count">{{ detection_result.attacks.web_brute_force }}</span></div>
+                    <div class="attack-row"><span>Web Attack XSS</span><span class="attack-count">{{ detection_result.attacks.web_xss }}</span></div>
+                </div>
+            </section>
 
-                if (data.details) {
-                    result.textContent +=
-                        " | Malware: " +
-                        (data.details.malware_printable || "Unknown") +
-                        " | Threat: " +
-                        (data.details.threat_type_desc || "Unknown") +
-                        " | Confidence: " +
-                        (data.details.confidence_level ?? "Unknown");
-                }
+            <!-- ALERT HISTORY -->
+            {% if history %}
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Alert History</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date &amp; Time</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Detections</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in history|reverse %}
+                            <tr>
+                                <td>{{ alert.data_ora }}</td>
+                                <td>{{ alert.type }}</td>
+                                <td>
+                                    <span class="badge {% if alert.severity == 'HIGH' %}badge-high{% else %}badge-medium{% endif %}">
+                                        {{ alert.severity }}
+                                    </span>
+                                </td>
+                                <td>{{ alert.numar_detectii }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            {% endif %}
 
-            } else if (data.status === "NO_MATCH") {
-                result.textContent =
-                    "No threat found for IP: " + data.ip;
+            <!-- HIDDEN DATA FOR YOUR JS -->
+            <div id="dateGrafice"
+                data-trafic-benign="{{ detection_result.benign_traffic }}"
+                data-trafic-malitios="{{ detection_result.malicious_traffic }}"
+                data-dos-hulk="{{ detection_result.attacks.dos_hulk }}"
+                data-ddos="{{ detection_result.attacks.ddos }}"
+                data-portscan="{{ detection_result.attacks.portscan }}"
+                data-dos-goldeneye="{{ detection_result.attacks.dos_goldeneye }}"
+                data-ftp-patator="{{ detection_result.attacks.ftp_patator }}"
+                data-dos-slowloris="{{ detection_result.attacks.dos_slowloris }}"
+                data-dos-slowhttptest="{{ detection_result.attacks.dos_slowhttptest }}"
+                data-ssh-patator="{{ detection_result.attacks.ssh_patator }}"
+                data-bot="{{ detection_result.attacks.bot }}"
+                data-web-brute-force="{{ detection_result.attacks.web_brute_force }}"
+                data-web-xss="{{ detection_result.attacks.web_xss }}">
+            </div>
 
-            } else {
-                result.textContent =
-                    "Status: " + data.status +
-                    " | " + (data.error || "");
-            }
-
-            loadIpHistory();
-
-        } catch (error) {
-            console.error("IP check error:", error);
-            result.textContent = "Could not connect to the server.";
-        }
-    });
-</script>
-
-
-<section>
-    <h2>IP Check History</h2>
-    <p>Latest 50 checked IP addresses.</p>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>IP Address</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody id="checked-ips-body">
-            <tr>
-                <td colspan="3">Loading history...</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <button type="button" id="refresh-history">
-        Refresh History
-    </button>
-</section>
-
-
-<script>
-
-async function loadIpHistory() {
-    const tbody = document.getElementById("checked-ips-body");
-
-    try {
-        const response = await fetch("/checked-ips");
-        const records = await response.json();
-
-        tbody.innerHTML = "";
-
-        if (records.length === 0) {
-            tbody.innerHTML =
-                '<tr><td colspan="3">No history available.</td></tr>';
-            return;
-        }
-
-        records.forEach(function(record) {
-            const row = document.createElement("tr");
-
-            const date = document.createElement("td");
-            date.textContent = record.Date;
-
-            const ip = document.createElement("td");
-            ip.textContent = record.IP;
-
-            const status = document.createElement("td");
-            status.textContent = record["Malicious Status"];
-
-            row.appendChild(date);
-            row.appendChild(ip);
-            row.appendChild(status);
-
-            tbody.appendChild(row);
-        });
-
-    } catch (error) {
-        console.error("History loading error:", error);
-    }
-}
-
-loadIpHistory();
-
-</script>
-
-
-        {% if file_name %}
-
-        <p>
-            Analyzed file: {{ file_name }}
-        </p>
-
+        </div>
         {% endif %}
 
-    </div>
-
-
-    {% if detection_result %}
-
-
-    <div class="cards">
-
-
-        <div class="card">
-
-            <h3>Total traffic</h3>
-
-            <div class="number">
-                {{ detection_result.total_traffic }}
+        <!-- MODEL METRICS -->
+        <section id="section-metrics" class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Random Forest Model Metrics</h2>
+                    <p>Evaluation performance on the CICIDS2017 dataset.</p>
+                </div>
             </div>
 
-        </div>
-
-
-        <div class="card">
-
-            <h3>Trafic benign</h3>
-
-            <div class="number">
-                {{ detection_result.benign_traffic }}
+            <div class="cards" style="margin-bottom: 0;">
+                <div class="card card-benign">
+                    <h3>Accuracy</h3>
+                    <div class="number">{% if results %}{{ results.accuracy }}%{% else %}-{% endif %}</div>
+                </div>
+                <div class="card">
+                    <h3>Precision</h3>
+                    <div class="number">{% if results %}{{ results.precision }}%{% else %}-{% endif %}</div>
+                </div>
+                <div class="card">
+                    <h3>Recall</h3>
+                    <div class="number">{% if results %}{{ results.recall }}%{% else %}-{% endif %}</div>
+                </div>
+                <div class="card">
+                    <h3>F1 Score</h3>
+                    <div class="number">{% if results %}{{ results.f1 }}%{% else %}-{% endif %}</div>
+                </div>
+                <div class="card card-malicious">
+                    <h3>False Positive Rate</h3>
+                    <div class="number">{% if results %}{{ results.fpr }}%{% else %}-{% endif %}</div>
+                </div>
             </div>
+        </section>
 
-        </div>
-
-
-        <div class="card">
-
-            <h3>Trafic malitios</h3>
-
-            <div class="number">
-                {{ detection_result.malicious_traffic }}
-            </div>
-
-        </div>
-
-
-    </div>
-
-    <div class="attacks">
-
-    <h2>Security alerts</h2>
-
-    {% for alert in detection_result.alerts %}
-
-    <div class="attack">
-
-        <span>
-            {{ alert.type }}
-        </span>
-
-        <span>
-            {{ alert.severity }}
-        </span>
-
-        <span>
-            {{ alert.number }} detections
-        </span>
-
-    </div>
-
-    {% endfor %}
-
-    </div>
-
-    <div class="status">
-
-        {% if detection_result.malicious_traffic > 0 %}
-
-        <h2>
-            Malicious traffic detected
-        </h2>
-
-        {% else %}
-
-        <h2>
-            No malicious traffic deteced
-        </h2>
-
-        {% endif %}
-
-    </div>
-
-
-    <div class="charts">
-
-
-        <div class="chart-container">
-
-            <h2>
-                Benign and malicious traffic
-            </h2>
-
-            <canvas id="traficChart"></canvas>
-
-        </div>
-
-
-        <div class="chart-container">
-
-            <h2>
-                Types of attacks
-            </h2>
-
-            <canvas id="atacuriChart"></canvas>
-
-        </div>
-
-
-    </div>
-
-
-    <div class="attacks">
-
-        <h2>
-            Types of traffic deteced
-        </h2>
-
-
-        <div class="attack">
-            <span>Trafic benign</span>
-            <span>{{ detection_result.attacks.benign }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>DoS Hulk</span>
-            <span>{{ detection_result.attacks.dos_hulk }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>DDoS</span>
-            <span>{{ detection_result.attacks.ddos }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>PortScan</span>
-            <span>{{ detection_result.attacks.portscan }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>DoS GoldenEye</span>
-            <span>{{ detection_result.attacks.dos_goldeneye }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>FTP Patator</span>
-            <span>{{ detection_result.attacks.ftp_patator }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>DoS Slowloris</span>
-            <span>{{ detection_result.attacks.dos_slowloris }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>DoS Slowhttptest</span>
-            <span>{{ detection_result.attacks.dos_slowhttptest }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>SSH Patator</span>
-            <span>{{ detection_result.attacks.ssh_patator }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>Bot</span>
-            <span>{{ detection_result.attacks.bot }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>Web Attack Brute Force</span>
-            <span>{{ detection_result.attacks.web_brute_force }}</span>
-        </div>
-
-
-        <div class="attack">
-            <span>Web Attack XSS</span>
-            <span>{{ detection_result.attacks.web_xss }}</span>
-        </div>
-
-
-    </div>
-
-{% if istoric %}
-
-<div class="attacks">
-    <h2>Istoric alerts</h2>
-
-    {% for alert in istoric|reverse %}
-    <div class="attack">
-        <span>{{ alert.data_ora }}</span>
-        <span>{{ alert.type }}</span>
-        <span>{{ alert.severity }}</span>
-        <span>{{ alert.numar_detectii }} detectii</span>
-    </div>
-    {% endfor %}
+    </main>
 </div>
 
-{% endif %}
-
-    <div
-        id="dateGrafice"
-
-        data-trafic-benign="{{ detection_result.trafic_benign }}"
-        data-trafic-malitios="{{ detection_result.malicious_traffic }}"
-
-        data-dos-hulk="{{ detection_result.attacks.dos_hulk }}"
-        data-ddos="{{ detection_result.attacks.ddos }}"
-        data-portscan="{{ detection_result.attacks.portscan }}"
-        data-dos-goldeneye="{{ detection_result.attacks.dos_goldeneye }}"
-        data-ftp-patator="{{ detection_result.attacks.ftp_patator }}"
-        data-dos-slowloris="{{ detection_result.attacks.dos_slowloris }}"
-        data-dos-slowhttptest="{{ detection_result.attacks.dos_slowhttptest }}"
-        data-ssh-patator="{{ detection_result.attacks.ssh_patator }}"
-        data-bot="{{ detection_result.attacks.bot }}"
-        data-web-brute-force="{{ detection_result.attacks.web_brute_force }}"
-        data-web-xss="{{ detection_result.attacks.web_xss }}"
-    ></div>
-
-
-    <script>
-
-        const date = document.getElementById("dateGrafice");
-
-
-        const traficBenign = Number(
-            date.dataset.traficBenign
-        );
-
-
-        const traficMalitios = Number(
-            date.dataset.traficMalitios
-        );
-
-
-        const dosHulk = Number(
-            date.dataset.dosHulk
-        );
-
-
-        const ddos = Number(
-            date.dataset.ddos
-        );
-
-
-        const portscan = Number(
-            date.dataset.portscan
-        );
-
-
-        const dosGoldeneye = Number(
-            date.dataset.dosGoldeneye
-        );
-
-
-        const ftpPatator = Number(
-            date.dataset.ftpPatator
-        );
-
-
-        const dosSlowloris = Number(
-            date.dataset.dosSlowloris
-        );
-
-
-        const dosSlowhttptest = Number(
-            date.dataset.dosSlowhttptest
-        );
-
-
-        const sshPatator = Number(
-            date.dataset.sshPatator
-        );
-
-
-        const bot = Number(
-            date.dataset.bot
-        );
-
-
-        const webBruteForce = Number(
-            date.dataset.webBruteForce
-        );
-
-
-        const webXss = Number(
-            date.dataset.webXss
-        );
-
-
-        new Chart(
-
-            document.getElementById("traficChart"),
-
-            {
-
-                type: "doughnut",
-
-                data: {
-
-                    labels: [
-                        "Trafic benign",
-                        "Trafic malitios"
-                    ],
-
-                    datasets: [
-
-                        {
-
-                            data: [
-                                traficBenign,
-                                traficMalitios
-                            ]
-
-                        }
-
-                    ]
-
-                }
-
-            }
-
-        );
-
-
-        new Chart(
-
-            document.getElementById("atacuriChart"),
-
-            {
-
-                type: "bar",
-
-                data: {
-
-                    labels: [
-
-                        "DoS Hulk",
-                        "DDoS",
-                        "PortScan",
-                        "DoS GoldenEye",
-                        "FTP Patator",
-                        "Slowloris",
-                        "Slowhttptest",
-                        "SSH Patator",
-                        "Bot",
-                        "Web Brute Force",
-                        "Web XSS"
-
-                    ],
-
-                    datasets: [
-
-                        {
-
-                            label: "Detections",
-
-                            data: [
-
-                                dosHulk,
-                                ddos,
-                                portscan,
-                                dosGoldeneye,
-                                ftpPatator,
-                                dosSlowloris,
-                                dosSlowhttptest,
-                                sshPatator,
-                                bot,
-                                webBruteForce,
-                                webXss
-
-                            ]
-
-                        }
-
-                    ]
-
-                }
-
-            }
-
-        );
-
-    </script>
-
-
-    {% endif %}
-
-
-</div>
-
-<div class="cards">
-    <div class="card">
-        <h3>Accuracy</h3>
-        <div class="number">
-            {% if results %}
-                {{ results.accuracy }}%
-            {% else %}
-                -
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>Precision</h3>
-        <div class="number">
-            {% if results %}
-                {{ results.precision }}%
-            {% else %}
-                -
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>Recall</h3>
-        <div class="number">
-            {% if results %}
-                {{ results.recall }}%
-            {% else %}
-                -
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>F1 Score</h3>
-        <div class="number">
-            {% if results %}
-                {{ results.f1 }}%
-            {% else %}
-                -
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>False Positive Rate</h3>
-        <div class="number">
-            {% if results %}
-                {{ results.fpr}}%
-            {%else %}
-                -
-            {% endif %}
-        </div>
-    </div>
-</div>
-
-
-
-
-
-</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
-
 </html>
