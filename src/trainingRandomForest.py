@@ -7,29 +7,27 @@ import glob
 import joblib
 
 
-#in variabila dataframes vom incarca toate datele din fisiere
-dataframes = []
-#lista cu fisiere csv
+#storing evry data from files
+dataFrames = []
+#a list of files that contain training data
 files = glob.glob("data/MachineLearningCVE/*.csv")
 
-#se ia continutul fiecarui fisier si este adaugat in dataframes
+#adding the content of files in dataframes variable
 for file in files:
     df_temporar = pd.read_csv(file)
     df_temporar.columns = df_temporar.columns.str.strip()
-    dataframes.append(df_temporar)
+    dataFrames.append(df_temporar)
 
-#variabila cu care vom lucra
-df = pd.concat(dataframes, ignore_index=True)
+
+df = pd.concat(dataFrames, ignore_index=True)
 
 print(df["Label"].value_counts())
 
-#sterge duplicate
+#initial data cleaning
 df = df.drop_duplicates()
-#sterge valori +/- inf
 df.replace([np.inf, -np.inf], np.nan, inplace=True)
-#sterge valori nule
 df.dropna(inplace=True)
-
+#dropping underrepresented data
 df.drop(
     df[df["Label"].isin([
         "Heartbleed",
@@ -73,7 +71,7 @@ model = RandomForestClassifier(
 model.fit(x_train, y_train)
 
 joblib.dump(model, "models/random_forest.pkl")
-print("Model antrenat")
+print("Training done! \n Model saved in models folder")
 
 y_pred = model.predict(x_test)
 
