@@ -195,9 +195,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // 5. CHARTS (Chart.js)
     // ---------------------------------------------------------
     const dataEl = document.getElementById("dateGrafice");
-    if (!dataEl || typeof Chart === "undefined") return;
-
-    const d = dataEl.dataset;
+    if (dataEl && typeof Chart === "undefined"){
+        const d = dataEl.dataset;
     const traficBenign = Number(d.traficBenign) || 0;
     const traficMalitios = Number(d.traficMalitios) || 0;
 
@@ -293,6 +292,9 @@ document.addEventListener("DOMContentLoaded", () => {
             },
         });
     }
+    } 
+
+    
     // ---------------------------------------------------------
     // 6. LIVE CAPTURE (Start / Stop / Status Polling)
     // ---------------------------------------------------------
@@ -300,11 +302,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnLiveStop = document.getElementById("btn-live-stop");
     const liveStatusBadge = document.getElementById("live-status-badge");
     const liveLastUpdate = document.getElementById("live-last-update");
-    const livePackets = document.getElementById("live-packets");
-    const liveTotal = document.getElementById("live-total");
-    const liveBenign = document.getElementById("live-benign");
-    const liveMalicious = document.getElementById("live-malicious");
-
+    const lastCyclePackets = document.getElementById("live-packets");
+    const currentFlow = document.getElementById("live-total");
+    const currentBenign = document.getElementById("live-benign");
+    const currentMalicious = document.getElementById("live-malicious");
+    const totalPackets = document.getElementById("total-packets")
+    const totalBenign = document.getElementById("benign-packets")
+    const totalMalicious = document.getElementById("malicious-packets")
+    const totalFlow = document.getElementById("total-flow")
     let liveInterval = null;
 
     function setLiveBadge(status) {
@@ -325,17 +330,20 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok) return;
             const data = await response.json();
 
-            setLiveBadge(data.status || "STOPPED");
+            setLiveBadge(data.latest_traffic.status || "STOPPED");
 
             if (liveLastUpdate) {
-                liveLastUpdate.textContent = "Last update: " + (data.last_update || "-");
+                liveLastUpdate.textContent = "Last update: " + (data.latest_traffic.last_update || "-");
             }
-            if (livePackets) livePackets.textContent = data.packets_captured ?? 0;
-            if (liveTotal) liveTotal.textContent = data.total_traffic ?? 0;
-            if (liveBenign) liveBenign.textContent = data.benign_traffic ?? 0;
-            if (liveMalicious) liveMalicious.textContent = data.malicious_traffic ?? 0;
-
-            if (data.status === "RUNNING") {
+            if (lastCyclePackets) lastCyclePackets.textContent = data.latest_traffic.packets_captured ?? 0;
+            if (currentFlow) currentFlow.textContent = data.latest_traffic.total_traffic ?? 0;
+            if (currentBenign) currentBenign.textContent = data.latest_traffic.benign_traffic ?? 0;
+            if (currentMalicious) currentMalicious.textContent = data.latest_traffic.malicious_traffic ?? 0;
+            if(totalPackets) totalPackets.textContent = data.total_traffic_analyzed.total_packets ?? 0
+            if(totalBenign) totalBenign.textContent = data.total_traffic_analyzed.benign_traffic ?? 0
+            if(totalMalicious) totalMalicious.textContent = data.total_traffic_analyzed.malicious_traffic ?? 0
+            if(totalFlow) totalFlow.textContent = data.total_traffic_analyzed.total_traffic
+            if (data.latest_traffic.status === "RUNNING") {
                 if (btnLiveStart) btnLiveStart.disabled = true;
                 if (btnLiveStop) btnLiveStop.disabled = false;
             } else {

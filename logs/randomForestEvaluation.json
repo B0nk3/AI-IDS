@@ -1,0 +1,1 @@
+{"accuracy": 99.8292, "precision": 99.8256, "f1": 99.8267, "recall": 99.8292, "fpr": 0.0737, "total_latency(ms)": 2433.93, "average_latency(us)": 4.83}

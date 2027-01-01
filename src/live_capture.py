@@ -21,6 +21,13 @@ class LiveSniffer:
             "malicious_traffic": 0,
             "alerts": []
         }
+        self.analyzed_traffic = {
+            "total_traffic": 0,
+            "benign_traffic": 0,
+            "malicious_traffic": 0,
+            "total_packets": 0,
+            "alerts": []
+        }
 
     def capture_loop(self):
         while self.running:
@@ -51,6 +58,12 @@ class LiveSniffer:
                     "benign_traffic": benign,
                     "malicious_traffic": malicious,
                     "packets_captured": len(packets),
+                }
+                self.analyzed_traffic ={
+                    "total_traffic": self.analyzed_traffic["total_traffic"] + len(predictions),
+                    "benign_traffic": self.analyzed_traffic["benign_traffic"] + benign,
+                    "malicious_traffic": self.analyzed_traffic["malicious_traffic"] + malicious,
+                    "total_packets": self.analyzed_traffic["total_packets"] + len(packets)
                 }
             except Exception as e:
                 print(f"[LiveSniffer] Error in capture window: {e}")

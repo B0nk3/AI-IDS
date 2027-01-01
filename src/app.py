@@ -28,7 +28,7 @@ def read_history():
 
 
 def read_evaluation():
-    eval_file = os.path.join("logs", "evaluation.json")
+    eval_file = os.path.join("logs", "randomForestEvaluation.json")
 
     with open(eval_file, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -39,7 +39,7 @@ def home():
     return render_template(
         "index.html",
         history=read_history(),
-        results=read_evaluation()
+        results=read_evaluation(),
     )
 
 
@@ -95,7 +95,10 @@ def stop_live():
 
 @app.route("/live/status", methods=["GET"])
 def live_status():
-    return jsonify(live_sniffer.latest_results)
+    return jsonify({
+        "latest_traffic": live_sniffer.latest_results, 
+        "total_traffic_analyzed":live_sniffer.analyzed_traffic}
+        )
 
 if __name__ == "__main__":
     app.run()
